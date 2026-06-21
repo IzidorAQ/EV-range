@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV poraba - kalkulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0f14;--panel:#141921;--panel-2:#1a212b;--line:#27303d;
+    --ink:#e8ecf3;--mut:#8590a0;--mut-2:#5d6675;
+    --m-blue:#1c6bba;--m-violet:#7a2f9e;--m-red:#e2231a;--amber:#f0a52a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.45;padding:0 0 64px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131a,#0c0f14);padding:24px 0 24px}
+  .htop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .mstripe{display:flex;height:4px;width:64px;border-radius:2px;overflow:hidden;margin-bottom:16px}
+  .mstripe i{flex:1}
+  .mstripe i:nth-child(1){background:var(--m-blue)}
+  .mstripe i:nth-child(2){background:var(--m-violet)}
+  .mstripe i:nth-child(3){background:var(--m-red)}
+  h1{font-size:25px;font-weight:700;letter-spacing:-0.02em}
+  h1 span{color:var(--mut)}
+  .sub{color:var(--mut);font-size:14px;margin-top:6px;max-width:640px}
+
+  .seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:3px;flex:none;flex-wrap:wrap}
+  .seg button{font-family:inherit;font-size:12px;color:var(--mut);background:none;border:none;padding:6px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--m-blue);color:#fff}
+  .seg.lang button{padding:6px 10px}
+
+  .bar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .bar-row .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+
+  /* vehicle select */
+  .vehbox{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .vehrow{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+  @media(max-width:720px){.vehrow{grid-template-columns:1fr}}
+  .vehcol{min-width:0}
+  .vehcol .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .vehcol .tag .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .vehcol.A .tag{color:#6fb2f5}.vehcol.A .dot{background:var(--m-blue)}
+  .vehcol.B .tag{color:var(--amber)}.vehcol.B .dot{background:var(--amber)}
+  select.vehsel{width:100%;appearance:none;-webkit-appearance:none;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 34px 10px 12px;font-family:inherit;font-size:14px;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%238590a0' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+  select.vehsel:focus{outline:none;border-color:var(--m-blue)}
+  select.vehsel optgroup{background:var(--panel);color:var(--mut)}
+  select.vehsel option{background:var(--panel);color:var(--ink)}
+  .chip{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut)}
+  .cmp-wrap{display:flex;align-items:center;gap:10px;flex:none;padding-top:26px}
+  @media(max-width:720px){.cmp-wrap{padding-top:4px}}
+  .cmp-wrap .t{font-size:13px;color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:22px;margin-top:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .panel h2{font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
+
+  .ctl{margin-bottom:16px}
+  .ctl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .ctl label{font-size:13px;color:var(--ink)}
+  .ctl .val{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--m-blue);font-weight:500}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;background:var(--panel-2);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--m-blue);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--m-blue);cursor:pointer}
+
+  .pricewrap{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+  .pricewrap input{width:100%;background:none;border:none;outline:none;color:var(--ink);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:500}
+  .pricewrap input::-webkit-outer-spin-button,.pricewrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .pricewrap span{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mut);flex:none}
+  .pricewrap:focus-within{border-color:var(--m-blue)}
+
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+  .toggle .lab{font-size:13px}
+  .toggle .lab small{display:block;color:var(--mut-2);font-size:11px;margin-top:2px}
+  .sw{position:relative;width:42px;height:24px;flex:none}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .sw span{position:absolute;inset:0;background:var(--panel-2);border-radius:24px;transition:.18s;border:1px solid var(--line)}
+  .sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--mut);border-radius:50%;transition:.18s}
+  .sw input:checked + span{background:rgba(28,107,186,.35);border-color:var(--m-blue)}
+  .sw input:checked + span:before{transform:translateX(18px);background:var(--m-blue)}
+  .reset{width:100%;margin-top:6px;padding:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--mut);border-radius:9px;font-family:inherit;font-size:12px;cursor:pointer;letter-spacing:.04em}
+  .reset:hover{color:var(--ink);border-color:var(--mut-2)}
+
+  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:4px}
+  @media(max-width:520px){.readout{grid-template-columns:1fr}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .stat .v{font-family:"JetBrains Mono",monospace;font-size:23px;font-weight:700;margin-top:4px}
+  .stat .v small{font-size:13px;color:var(--mut);font-weight:400}
+  .stat.accent{border-color:rgba(28,107,186,.4);background:linear-gradient(180deg,rgba(28,107,186,.10),var(--panel))}
+
+  .hm-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+  table.hm{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+  table.hm th{font-weight:500;color:var(--mut);padding:6px 4px;font-size:11px}
+  table.hm th.corner{text-align:left;color:var(--mut-2);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+  table.hm th.rowh{text-align:right;padding-right:10px;color:var(--ink);white-space:nowrap}
+  table.hm td{text-align:center;padding:0;border:1px solid var(--bg)}
+  .cell{padding:9px 6px;color:#07120f;font-weight:600;border-radius:3px;min-width:46px;transition:transform .1s}
+  .cell:hover{transform:scale(1.06);outline:2px solid var(--ink);position:relative;z-index:2}
+  .legend{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:11px;color:var(--mut)}
+  .legend .bar{flex:1;height:8px;border-radius:4px;max-width:280px}
+  .note{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.55}
+  .note b{color:var(--ink);font-weight:500}
+
+  canvas{width:100%;height:auto;display:block}
+  .chlegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--mut)}
+  .chlegend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+  .section-t{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:30px 0 14px}
+  .foot{margin-top:34px;font-size:11.5px;color:var(--mut-2);line-height:1.6;border-top:1px solid var(--line);padding-top:18px}
+  .foot b{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <div class="mstripe"><i></i><i></i><i></i></div>
+        <h1 id="h-title">EV poraba <span id="h-sub">/ hitrost, temperatura, cena</span></h1>
+      </div>
+      <div class="seg lang" id="langseg">
+        <button data-lang="sl" class="on">SL</button>
+        <button data-lang="en">EN</button>
+      </div>
+    </div>
+    <p class="sub" id="h-desc"></p>
+    <div class="bar-row">
+      <span class="lbl" id="m-prikaz">Prikaz</span>
+      <div class="seg" id="modeseg">
+        <button data-mode="cons" class="on"></button>
+        <button data-mode="rangekm"></button>
+        <button data-mode="rangemi"></button>
+        <button data-mode="cost"></button>
+      </div>
+    </div>
+
+    <div class="vehbox">
+      <div class="vehrow">
+        <div style="display:grid;grid-template-columns:1fr;gap:14px">
+          <div class="vehcol A">
+            <div class="tag"><span class="dot"></span><span id="tag-a">Vozilo A</span></div>
+            <select class="vehsel" id="vehA"></select>
+            <div class="chip" id="chip-a"></div>
+          </div>
+          <div class="vehcol B" id="colB" style="display:none">
+            <div class="tag"><span class="dot"></span><span id="tag-b">Vozilo B</span></div>
+            <select class="vehsel" id="vehB"></select>
+            <div class="chip" id="chip-b"></div>
+          </div>
+        </div>
+        <div class="cmp-wrap">
+          <span class="t" id="cmp-label">Primerjava</span>
+          <label class="sw"><input type="checkbox" id="compare"><span></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="readout" style="margin-top:22px">
+    <div class="stat accent"><div class="k" id="c1k"></div><div class="v" id="c1v"></div></div>
+    <div class="stat"><div class="k" id="c2k"></div><div class="v" id="c2v"></div></div>
+    <div class="stat"><div class="k" id="c3k"></div><div class="v" id="c3v"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2 id="p1">Izbrana točka</h2>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-speed">Hitrost</label><span class="val" id="v-speed">100 km/h</span></div>
+        <input type="range" id="speed" min="30" max="160" step="5" value="100">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-temp">Temperatura zraka</label><span class="val" id="v-temp">20 &deg;C</span></div>
+        <input type="range" id="temp" min="-15" max="40" step="1" value="20">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-price">Cena elektrike</label></div>
+        <div class="pricewrap"><input type="number" id="price" value="0.18" min="0" step="0.01"><span>&euro;/kWh</span></div>
+      </div>
+      <div class="toggle" style="border-top:none"><div class="lab" id="l-hp"></div><label class="sw"><input type="checkbox" id="heatpump" checked><span></span></label></div>
+      <div class="toggle"><div class="lab" id="l-hvac"></div><label class="sw"><input type="checkbox" id="hvac" checked><span></span></label></div>
+      <div style="height:8px"></div>
+      <h2 style="margin-top:12px" id="p2">Pogoji vožnje</h2>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-load">Dodatna teža</label><span class="val" id="v-load">75 kg</span></div>
+        <input type="range" id="load" min="0" max="450" step="5" value="75">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-cr">Kotalni upor C<sub>r</sub></label><span class="val" id="v-cr">0.0120</span></div>
+        <input type="range" id="cr" min="0.009" max="0.016" step="0.0005" value="0.012">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-aux">Osnovna elektronika</label><span class="val" id="v-aux">350 W</span></div>
+        <input type="range" id="aux" min="150" max="700" step="25" value="350">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label id="l-alt">Nadmorska višina</label><span class="val" id="v-alt">300 m</span></div>
+        <input type="range" id="alt" min="0" max="1200" step="50" value="300">
+      </div>
+      <button class="reset" id="reset"></button>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2 id="hm-title"></h2>
+        <div class="hm-scroll"><div id="heatmap"></div></div>
+        <div class="legend"><span id="leg-lo"></span><div class="bar" id="legbar"></div><span id="leg-hi"></span></div>
+        <p class="note" id="hm-note"></p>
+      </div>
+      <div class="section-t" id="ch-title"></div>
+      <div class="panel">
+        <canvas id="chart" width="720" height="380"></canvas>
+        <div class="chlegend" id="chlegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MI = 0.621371, DEF_PRICE = 0.18;
+
+/* ---------- vehicle database ----------
+   cda = Cd * frontal area (m^2); mass = curb (kg); batt = usable (kWh); eff = drivetrain efficiency */
+const VEHICLES = [
+  // BMW i4
+  {id:'i4_e35', g:'BMW i4', label:'i4 eDrive35',  cda:0.559, mass:2050, batt:67.1, eff:0.88},
+  {id:'i4_e40', g:'BMW i4', label:'i4 eDrive40',  cda:0.559, mass:2125, batt:80.7, eff:0.88},
+  {id:'i4_x40', g:'BMW i4', label:'i4 xDrive40',  cda:0.583, mass:2200, batt:80.7, eff:0.87},
+  {id:'i4_m50', g:'BMW i4', label:'i4 M50',       cda:0.583, mass:2290, batt:80.7, eff:0.86},
+  // BMW iX1
+  {id:'ix1_e20',g:'BMW iX1',label:'iX1 eDrive20', cda:0.658, mass:1930, batt:64.7, eff:0.87},
+  {id:'ix1_x30',g:'BMW iX1',label:'iX1 xDrive30', cda:0.658, mass:2010, batt:64.7, eff:0.86},
+  // BMW iX3
+  {id:'ix3_g08',g:'BMW iX3',label:'iX3 (2021, G08)',     cda:0.742, mass:2185, batt:74.0, eff:0.85},
+  {id:'ix3_40', g:'BMW iX3',label:'iX3 40 (Neue Klasse)',cda:0.631, mass:2200, batt:82.6, eff:0.90},
+  {id:'ix3_50', g:'BMW iX3',label:'iX3 50 xDrive (NK)',  cda:0.631, mass:2285, batt:108.7,eff:0.90},
+  // Hyundai
+  {id:'ioniq38',g:'Hyundai',label:'Ioniq Electric 38',  cda:0.552, mass:1527, batt:38.3, eff:0.88},
+  {id:'inster42',g:'Hyundai',label:'Inster 42 (Standard)',cda:0.688, mass:1335, batt:39.0, eff:0.87},
+  {id:'inster49',g:'Hyundai',label:'Inster 49 (Long Range)',cda:0.688, mass:1405, batt:46.0, eff:0.87},
+  // MG
+  {id:'zs19',   g:'MG',     label:'ZS EV (2019)',       cda:0.835, mass:1532, batt:44.5, eff:0.85},
+  {id:'zs_sr',  g:'MG',     label:'ZS EV Standard (49)',cda:0.835, mass:1620, batt:49.0, eff:0.85},
+  {id:'zs_lr',  g:'MG',     label:'ZS EV Long Range (68)',cda:0.835, mass:1720, batt:68.3, eff:0.85},
+  // Tesla
+  {id:'m3_rwd', g:'Tesla',  label:'Model 3 RWD',         cda:0.486, mass:1765, batt:57.5, eff:0.89},
+  {id:'m3_lr_rwd',g:'Tesla',label:'Model 3 LR RWD',      cda:0.486, mass:1795, batt:75.0, eff:0.89},
+  {id:'m3_lr',  g:'Tesla',  label:'Model 3 LR AWD',      cda:0.486, mass:1828, batt:75.0, eff:0.88},
+  {id:'m3_perf',g:'Tesla',  label:'Model 3 Performance', cda:0.500, mass:1851, batt:75.0, eff:0.88},
+  {id:'my_rwd', g:'Tesla',  label:'Model Y RWD',         cda:0.575, mass:1909, batt:60.0, eff:0.88},
+  {id:'my_lr',  g:'Tesla',  label:'Model Y LR AWD',      cda:0.575, mass:1979, batt:75.0, eff:0.88},
+  {id:'my_perf',g:'Tesla',  label:'Model Y Performance', cda:0.590, mass:2003, batt:75.0, eff:0.87},
+  {id:'ms',     g:'Tesla',  label:'Model S',             cda:0.487, mass:2069, batt:95.0, eff:0.89},
+  {id:'ms_pl',  g:'Tesla',  label:'Model S Plaid',       cda:0.500, mass:2162, batt:95.0, eff:0.88},
+  {id:'mx',     g:'Tesla',  label:'Model X',             cda:0.667, mass:2455, batt:95.0, eff:0.86},
+  {id:'mx_pl',  g:'Tesla',  label:'Model X Plaid',       cda:0.667, mass:2487, batt:95.0, eff:0.86},
+  // Škoda
+  {id:'citigo',  g:'Škoda', label:'Citigo-e iV',     cda:0.642, mass:1235, batt:32.3, eff:0.85},
+  {id:'enyaq50', g:'Škoda', label:'Enyaq 50',        cda:0.627, mass:2000, batt:52.0, eff:0.87},
+  {id:'enyaq60', g:'Škoda', label:'Enyaq 60',        cda:0.627, mass:2085, batt:58.0, eff:0.87},
+  {id:'enyaq85', g:'Škoda', label:'Enyaq 85',        cda:0.627, mass:2141, batt:77.0, eff:0.88},
+  {id:'enyaq85x',g:'Škoda', label:'Enyaq 85x',       cda:0.645, mass:2250, batt:77.0, eff:0.86},
+  {id:'enyaqrs', g:'Škoda', label:'Enyaq RS',        cda:0.645, mass:2270, batt:77.0, eff:0.86},
+  {id:'enyaqc85',g:'Škoda', label:'Enyaq Coupé 85',  cda:0.576, mass:2150, batt:77.0, eff:0.88},
+  {id:'enyaqcrs',g:'Škoda', label:'Enyaq Coupé RS',  cda:0.585, mass:2280, batt:77.0, eff:0.86},
+  {id:'elroq50', g:'Škoda', label:'Elroq 50',        cda:0.679, mass:1900, batt:52.0, eff:0.87},
+  {id:'elroq60', g:'Škoda', label:'Elroq 60',        cda:0.679, mass:1955, batt:58.0, eff:0.87},
+  {id:'elroq85', g:'Škoda', label:'Elroq 85',        cda:0.679, mass:2030, batt:77.0, eff:0.88},
+  {id:'elroq85x',g:'Škoda', label:'Elroq 85x',       cda:0.692, mass:2120, batt:77.0, eff:0.86},
+  {id:'elroqrs', g:'Škoda', label:'Elroq RS',        cda:0.692, mass:2150, batt:79.0, eff:0.86},
+  // Zeekr
+  {id:'zk_x',    g:'Zeekr', label:'Zeekr X',             cda:0.660, mass:1990, batt:64.0,  eff:0.87},
+  {id:'zk_001',  g:'Zeekr', label:'001 RWD',             cda:0.610, mass:2230, batt:95.0,  eff:0.88},
+  {id:'zk_001p', g:'Zeekr', label:'001 Performance AWD', cda:0.610, mass:2350, batt:95.0,  eff:0.87},
+  {id:'zk_007',  g:'Zeekr', label:'007 RWD',             cda:0.515, mass:2020, batt:74.0,  eff:0.89},
+  {id:'zk_007a', g:'Zeekr', label:'007 AWD',             cda:0.515, mass:2140, batt:95.0,  eff:0.88},
+  {id:'zk_7x',   g:'Zeekr', label:'7X RWD',              cda:0.737, mass:2280, batt:74.0,  eff:0.87},
+  {id:'zk_7xa',  g:'Zeekr', label:'7X AWD',              cda:0.737, mass:2415, batt:95.0,  eff:0.86},
+  {id:'zk_009',  g:'Zeekr', label:'009',                 cda:0.918, mass:2790, batt:108.0, eff:0.85}
+];
+const vehById = id => VEHICLES.find(v=>v.id===id);
+
+// ---------- i18n ----------
+const I18N = {
+  sl:{
+    hsub:"/ hitrost, temperatura, cena",
+    desc:"Fizikalni model porabe pri konstantni vožnji po ravnem terenu. Vsako vozilo ima svoje specifikacije (CdA, masa, baterija, izkoristek). Vrednosti so ocena za primerjavo, ne tovarniški podatek.",
+    prikaz:"Prikaz",
+    mCons:"Poraba", mRangeKm:"Doseg (km)", mRangeMi:"Doseg (milje)", mCost:"Cena (&euro;/100km)",
+    nameCons:"Poraba", nameRange:"Doseg", nameCost:"Cena",
+    atPoint:"pri izbrani točki",
+    power:"Moč iz baterije",
+    diff:"Razlika (A - B)",
+    vehA:"Vozilo A", vehB:"Vozilo B", compare:"Primerjava",
+    p1:"Izbrana točka", p2:"Pogoji vožnje",
+    lSpeed:"Hitrost", lTemp:"Temperatura zraka", lPrice:"Cena elektrike",
+    lHp:"Toplotna črpalka", lHpS:"vklopljena = manjša poraba gretja",
+    lHvac:"Klima / gretje", lHvacS:"izklop = samo pogon in elektronika",
+    lLoad:"Dodatna teža (potniki, tovor)", lCr:"Kotalni upor C<sub>r</sub>",
+    lAux:"Osnovna elektronika", lAlt:"Nadmorska višina",
+    reset:"Ponastavi pogoje",
+    hmTitleSingle:m=>`Matrika &middot; hitrost x temperatura (${m})`,
+    hmTitleCmp:m=>`Razlika A - B &middot; hitrost x temperatura (${m})`,
+    legLo:"nizko", legHi:"visoko", legBetter:"A bolje", legWorse:"A slabše",
+    noteSingle:"Pri nizkih hitrostih in mrazu prevladuje <b>gretje kabine</b>, zato je poraba na 100 km velika in doseg majhen. Pri visokih hitrostih prevladuje <b>zračni upor</b> (raste s kvadratom hitrosti).",
+    noteCmp:"Prikazana je razlika med vozilom A in B (A minus B). <b>Zelena</b> pomeni, da je v tej točki ugodnejše vozilo A, <b>rdeča</b> pomeni, da je ugodnejše vozilo B.",
+    chTitleSingle:n=>`${n} glede na hitrost`,
+    chTitleCmp:n=>`${n} glede na hitrost &middot; A in B pri izbrani temperaturi`,
+    foot:"<b>Model:</b> P<sub>baterija</sub> = (F<sub>kotalni</sub> + F<sub>zračni</sub>) &middot; v / &eta; + P<sub>pomožno</sub>, F<sub>zračni</sub> = &frac12; &rho; (C<sub>d</sub>A) v&sup2;, &rho; odvisna od temperature in nadmorske višine. Pomožna moč zajame gretje (toplotna črpalka, izkoristek pada z mrazom) ali klimo ter elektroniko. Cena je poraba krat vnesena cena elektrike, brez izgub pri polnjenju. Specifikacije vozil so javno dostopni približki; doseg temelji na uporabni kapaciteti baterije. Realna poraba niha zaradi vetra, vzpona, prometa, gum in voznega sloga."
+  },
+  en:{
+    hsub:"/ speed, temperature, cost",
+    desc:"Physics model of consumption during steady driving on flat terrain. Each vehicle has its own specs (CdA, mass, battery, efficiency). Values are an estimate for comparison, not a factory figure.",
+    prikaz:"Display",
+    mCons:"Consumption", mRangeKm:"Range (km)", mRangeMi:"Range (miles)", mCost:"Cost (&euro;/100km)",
+    nameCons:"Consumption", nameRange:"Range", nameCost:"Cost",
+    atPoint:"at selected point",
+    power:"Battery power",
+    diff:"Difference (A - B)",
+    vehA:"Vehicle A", vehB:"Vehicle B", compare:"Compare",
+    p1:"Selected point", p2:"Driving conditions",
+    lSpeed:"Speed", lTemp:"Air temperature", lPrice:"Electricity price",
+    lHp:"Heat pump", lHpS:"on = lower heating load",
+    lHvac:"Climate / heating", lHvacS:"off = drivetrain and electronics only",
+    lLoad:"Extra load (occupants, cargo)", lCr:"Rolling resistance C<sub>r</sub>",
+    lAux:"Base electronics", lAlt:"Altitude",
+    reset:"Reset conditions",
+    hmTitleSingle:m=>`Matrix &middot; speed x temperature (${m})`,
+    hmTitleCmp:m=>`Difference A - B &middot; speed x temperature (${m})`,
+    legLo:"low", legHi:"high", legBetter:"A better", legWorse:"A worse",
+    noteSingle:"At low speeds and in cold weather <b>cabin heating</b> dominates, so consumption per 100 km is high and range is short. At high speeds <b>aerodynamic drag</b> dominates (it grows with the square of speed).",
+    noteCmp:"Shows the difference between vehicle A and B (A minus B). <b>Green</b> means vehicle A is more favourable at that point, <b>red</b> means vehicle B is more favourable.",
+    chTitleSingle:n=>`${n} vs speed`,
+    chTitleCmp:n=>`${n} vs speed &middot; A and B at the selected temperature`,
+    foot:"<b>Model:</b> P<sub>battery</sub> = (F<sub>roll</sub> + F<sub>aero</sub>) &middot; v / &eta; + P<sub>aux</sub>, F<sub>aero</sub> = &frac12; &rho; (C<sub>d</sub>A) v&sup2;, &rho; depends on temperature and altitude. Aux power covers heating (heat pump, efficiency drops in cold) or A/C plus electronics. Cost is consumption times the entered electricity price, excluding charging losses. Vehicle specs are public approximations; range is based on usable battery capacity. Real consumption varies with wind, gradient, traffic, tyres and driving style."
+  }
+};
+
+let LANG='sl', MODE='cons';
+const T=()=>I18N[LANG];
+
+// ---------- physics ----------
+const BATT_CONST=null, g=9.81, Rair=287.05;
+function airDensity(tC,altM){const P=101325*Math.pow(1-2.25577e-5*altM,5.25588);return P/(Rair*(tC+273.15));}
+function copHeatPump(tC){return Math.min(3.2,Math.max(1.2,1.4+0.07*tC));}
+function auxPower(tC,p){
+  let aux=p.aux;
+  if(!p.hvac) return aux+60;
+  const cabin=21;
+  if(tC<18){const thermal=0.12*(cabin-tC)*1000;const elec=p.heatpump?thermal/copHeatPump(tC):thermal;aux+=Math.min(elec,p.heatpump?4200:6000);}
+  else if(tC>24){const thermal=(0.18*(tC-22)+0.4)*1000;aux+=thermal/2.2;}
+  else aux+=120;
+  return aux;
+}
+function calc(speedKmh,tC,p,veh){
+  const v=speedKmh/3.6;
+  const rho=airDensity(tC,p.alt);
+  const crFactor=Math.min(1.4,Math.max(0.9,1+0.007*(20-tC)));
+  const Cr=p.cr*crFactor;
+  const eta=Math.max(0.74,veh.eff-0.0015*Math.max(0,20-tC));
+  const mass=veh.mass+p.load;
+  const Froll=Cr*mass*g;
+  const Faero=0.5*rho*veh.cda*v*v;
+  const Pwheel=(Froll+Faero)*v;
+  const Ptotal=Pwheel/eta+auxPower(tC,p);
+  const kWh100=Ptotal*(100000/v)/3.6e6;
+  const rangeKm=veh.batt/kWh100*100;
+  return {kWh100,Ptotal,rangeKm,rangeMi:rangeKm*MI};
+}
+
+// ---------- mode helpers ----------
+function metricVal(r,p){
+  if(MODE==='cons')return r.kWh100;
+  if(MODE==='rangekm')return r.rangeKm;
+  if(MODE==='rangemi')return r.rangeMi;
+  return r.kWh100*p.price;
+}
+function metricUnit(){return MODE==='cons'?'kWh/100km':MODE==='rangekm'?'km':MODE==='rangemi'?'mi':'\u20ac/100km';}
+function metricName(){return MODE==='cons'?T().nameCons:MODE==='cost'?T().nameCost:T().nameRange;}
+function metricFmt(v){if(MODE==='cons')return v.toFixed(1);if(MODE==='cost')return v.toFixed(2);return Math.round(v).toString();}
+function diffFmt(d){const a=MODE==='cons'?Math.abs(d).toFixed(1):MODE==='cost'?Math.abs(d).toFixed(2):Math.round(Math.abs(d)).toString();return (d>0?'+':d<0?'-':'')+a;}
+const higherBetter=()=>MODE==='rangekm'||MODE==='rangemi';
+const isCompare=()=>$('compare').checked;
+
+function params(){
+  let price=parseFloat($('price').value);
+  if(!isFinite(price)||price<0)price=DEF_PRICE;
+  return {load:+$('load').value,cr:+$('cr').value,aux:+$('aux').value,alt:+$('alt').value,price,
+    heatpump:$('heatpump').checked,hvac:$('hvac').checked};
+}
+const vehA=()=>vehById($('vehA').value);
+const vehB=()=>vehById($('vehB').value);
+
+// ---------- colors ----------
+function seqColor(val,lo,hi){
+  let t=(hi===lo)?0.5:(val-lo)/(hi-lo);t=Math.max(0,Math.min(1,t));
+  if(higherBetter())t=1-t;
+  const stops=[[0,[34,194,160]],[0.35,[120,200,90]],[0.62,[240,180,50]],[0.82,[233,120,45]],[1,[226,69,58]]];
+  for(let i=0;i<stops.length-1;i++){const[a,ca]=stops[i],[b,cb]=stops[i+1];if(t>=a&&t<=b){const f=(t-a)/(b-a);const c=ca.map((x,k)=>Math.round(x+(cb[k]-x)*f));return `rgb(${c[0]},${c[1]},${c[2]})`;}}
+  return 'rgb(226,69,58)';
+}
+function divColor(d,maxAbs){
+  if(maxAbs<=0)return 'rgb(120,128,140)';
+  const t=Math.max(-1,Math.min(1,d/maxAbs));
+  const fav=higherBetter()?(d>=0):(d<=0);
+  const inten=Math.abs(t);
+  const neutral=[120,128,140],tgt=fav?[34,194,160]:[226,69,58];
+  const c=neutral.map((x,k)=>Math.round(x+(tgt[k]-x)*inten));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+function niceStep(max,divisions){if(max<=0)return 1;const raw=max/divisions;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const norm=raw/mag;let s;if(norm<1.5)s=1;else if(norm<3)s=2;else if(norm<7)s=5;else s=10;return s*mag;}
+
+const SPEEDS=[30,50,70,90,100,110,120,130,140,150];
+const TEMPS=[-15,-10,-5,0,5,10,15,20,25,30,35,40];
+
+function buildHeatmap(){
+  const p=params(),A=vehA(),B=vehB(),cmp=isCompare();
+  let html='<table class="hm"><thead><tr><th class="corner">km/h \\ &deg;C</th>';
+  TEMPS.forEach(t=>html+=`<th>${t}</th>`);
+  html+='</tr></thead><tbody>';
+  const u=metricUnit();
+  if(!cmp){
+    const data=SPEEDS.map(s=>TEMPS.map(t=>metricVal(calc(s,t,p,A),p)));
+    const flat=data.flat();const lo=Math.min(...flat),hi=Math.max(...flat);
+    data.forEach((row,i)=>{
+      html+=`<tr><th class="rowh">${SPEEDS[i]}</th>`;
+      row.forEach(v=>{html+=`<td><div class="cell" title="${metricFmt(v)} ${u}" style="background:${seqColor(v,lo,hi)}">${metricFmt(v)}</div></td>`;});
+      html+='</tr>';
+    });
+    $('heatmap').innerHTML=html+'</tbody></table>';
+    let grad=[];for(let i=0;i<=10;i++)grad.push(seqColor(lo+(hi-lo)*i/10,lo,hi));
+    $('legbar').style.background=`linear-gradient(90deg,${grad.join(',')})`;
+    $('leg-lo').textContent=T().legLo;$('leg-hi').textContent=T().legHi;
+  } else {
+    const va=SPEEDS.map(s=>TEMPS.map(t=>metricVal(calc(s,t,p,A),p)));
+    const vb=SPEEDS.map(s=>TEMPS.map(t=>metricVal(calc(s,t,p,B),p)));
+    let maxAbs=0;for(let i=0;i<SPEEDS.length;i++)for(let j=0;j<TEMPS.length;j++)maxAbs=Math.max(maxAbs,Math.abs(va[i][j]-vb[i][j]));
+    for(let i=0;i<SPEEDS.length;i++){
+      html+=`<tr><th class="rowh">${SPEEDS[i]}</th>`;
+      for(let j=0;j<TEMPS.length;j++){const d=va[i][j]-vb[i][j];const tip=`A ${metricFmt(va[i][j])} / B ${metricFmt(vb[i][j])} ${u}`;html+=`<td><div class="cell" title="${tip}" style="background:${divColor(d,maxAbs)}">${diffFmt(d)}</div></td>`;}
+      html+='</tr>';
+    }
+    $('heatmap').innerHTML=html+'</tbody></table>';
+    // diverging legend: green (A better) -> grey -> red (A worse)
+    let grad=[];for(let k=0;k<=10;k++){const frac=k/10;let c;if(frac<=0.5){const it=(0.5-frac)*2;c=[120,128,140].map((x,q)=>Math.round(x+([34,194,160][q]-x)*it));}else{const it=(frac-0.5)*2;c=[120,128,140].map((x,q)=>Math.round(x+([226,69,58][q]-x)*it));}grad.push(`rgb(${c[0]},${c[1]},${c[2]})`);}
+    $('legbar').style.background=`linear-gradient(90deg,${grad.join(',')})`;
+    $('leg-lo').textContent=T().legBetter;$('leg-hi').textContent=T().legWorse;
+  }
+}
+
+const TEMP_LINES=[{t:-10,c:'#4ea3ff',n:'-10 &deg;C'},{t:0,c:'#7a2f9e',n:'0 &deg;C'},{t:20,c:'#22c2a0',n:'20 &deg;C'},{t:35,c:'#e2231a',n:'35 &deg;C'}];
+
+function drawChart(){
+  const cv=$('chart'),ctx=cv.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  if(cv.clientWidth>0){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(380*dpr);}
+  const w=cv.width,h=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.scale(dpr,dpr);
+  const Wl=w/dpr,Hl=h/dpr;
+  const pad={l:56,r:14,t:14,b:34},x0=pad.l,x1=Wl-pad.r,y0=pad.t,y1=Hl-pad.b;
+  const p=params(),A=vehA(),B=vehB(),cmp=isCompare();
+  const sMin=30,sMax=160;
+  const selTemp=+$('temp').value;
+  let lines;
+  if(cmp){
+    lines=[{c:'#3f93e8',n:A.label,veh:A,temp:selTemp},{c:'#f0a52a',n:B.label,veh:B,temp:selTemp}];
+  } else {
+    lines=TEMP_LINES.map(L=>({c:L.c,n:L.n,veh:A,temp:L.t}));
+  }
+  let rawMax=0;
+  lines.forEach(L=>{for(let s=sMin;s<=sMax;s+=5)rawMax=Math.max(rawMax,metricVal(calc(s,L.temp,p,L.veh),p));});
+  let gridStep;
+  if(MODE==='cons')gridStep=5;else if(MODE==='rangekm')gridStep=100;else if(MODE==='rangemi')gridStep=50;else gridStep=niceStep(rawMax,6);
+  let vmax=Math.ceil(rawMax/gridStep)*gridStep;if(vmax<=0)vmax=gridStep;
+  const axDec=(gridStep<1)?(gridStep<0.1?2:1):0;
+  const X=s=>x0+(s-sMin)/(sMax-sMin)*(x1-x0);
+  const Y=v=>y1-v/vmax*(y1-y0);
+  ctx.font='11px "JetBrains Mono",monospace';ctx.textBaseline='middle';ctx.strokeStyle='#27303d';ctx.fillStyle='#5d6675';ctx.lineWidth=1;
+  for(let v=0;v<=vmax+1e-9;v+=gridStep){const y=Y(v);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(v.toFixed(axDec),x0-8,y);}
+  ctx.textAlign='center';ctx.textBaseline='top';for(let s=sMin;s<=sMax;s+=20)ctx.fillText(s.toString(),X(s),y1+8);
+  ctx.fillStyle='#8590a0';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(metricUnit(),x0-48,0);
+  ctx.textAlign='right';ctx.fillText('km/h',x1,y1+8);
+  lines.forEach(L=>{
+    ctx.beginPath();ctx.lineWidth=2.4;ctx.strokeStyle=L.c;let first=true;
+    for(let s=sMin;s<=sMax;s+=2){const x=X(s),y=Y(metricVal(calc(s,L.temp,p,L.veh),p));if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);}
+    ctx.stroke();
+  });
+  const cs=+$('speed').value;
+  lines.forEach(L=>{const cy=metricVal(calc(cs,L.temp,p,L.veh),p);if(cs>=sMin&&cs<=sMax&&cy<=vmax){const x=X(cs),y=Y(cy);ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fillStyle=L.c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#0c0f14';ctx.stroke();}});
+  $('chlegend').innerHTML=lines.map(L=>`<span><i style="background:${L.c}"></i>${L.n}${cmp?'':''}</span>`).join('');
+}
+
+function updateReadout(){
+  const p=params(),A=vehA(),B=vehB(),s=+$('speed').value,t=+$('temp').value,cmp=isCompare();
+  const u=metricUnit();
+  if(cmp){
+    const ra=calc(s,t,p,A),rb=calc(s,t,p,B);
+    const va=metricVal(ra,p),vb=metricVal(rb,p);
+    $('c1k').textContent=A.label;$('c1v').innerHTML=`${metricFmt(va)} <small>${u}</small>`;
+    $('c2k').textContent=B.label;$('c2v').innerHTML=`${metricFmt(vb)} <small>${u}</small>`;
+    $('c3k').textContent=T().diff;$('c3v').innerHTML=`${diffFmt(va-vb)} <small>${u}</small>`;
+  } else {
+    const r=calc(s,t,p,A);
+    $('c1k').textContent=`${metricName()} ${T().atPoint}`;$('c1v').innerHTML=`${metricFmt(metricVal(r,p))} <small>${u}</small>`;
+    if(MODE==='cons'){$('c2k').textContent=T().nameRange;$('c2v').innerHTML=`${Math.round(r.rangeKm)} <small>km</small>`;}
+    else{$('c2k').textContent=T().nameCons;$('c2v').innerHTML=`${r.kWh100.toFixed(1)} <small>kWh/100km</small>`;}
+    $('c3k').textContent=T().power;$('c3v').innerHTML=`${(r.Ptotal/1000).toFixed(1)} <small>kW</small>`;
+  }
+}
+
+function chipText(v){const load=+$('load').value;return `${v.mass+load} kg &middot; CdA ${v.cda.toFixed(2)} &middot; ${v.batt} kWh &middot; &eta; ${Math.round(v.eff*100)}%`;}
+function updateChips(){$('chip-a').innerHTML=chipText(vehA());if(isCompare())$('chip-b').innerHTML=chipText(vehB());}
+
+function fillSelect(sel){
+  const groups=[...new Set(VEHICLES.map(v=>v.g))];
+  let html='';
+  groups.forEach(g=>{html+=`<optgroup label="${g}">`;VEHICLES.filter(v=>v.g===g).forEach(v=>{html+=`<option value="${v.id}">${v.label}</option>`;});html+='</optgroup>';});
+  sel.innerHTML=html;
+}
+
+function applyStaticText(){
+  document.documentElement.lang=LANG;
+  $('h-sub').textContent=T().hsub;$('h-desc').textContent=T().desc;
+  $('m-prikaz').textContent=T().prikaz;
+  const mb=$('modeseg').children;mb[0].textContent=T().mCons;mb[1].textContent=T().mRangeKm;mb[2].textContent=T().mRangeMi;mb[3].innerHTML=T().mCost;
+  $('tag-a').textContent=T().vehA;$('tag-b').textContent=T().vehB;$('cmp-label').textContent=T().compare;
+  $('p1').textContent=T().p1;$('p2').textContent=T().p2;
+  $('l-speed').textContent=T().lSpeed;$('l-temp').textContent=T().lTemp;$('l-price').textContent=T().lPrice;
+  $('l-hp').innerHTML=`${T().lHp}<small>${T().lHpS}</small>`;$('l-hvac').innerHTML=`${T().lHvac}<small>${T().lHvacS}</small>`;
+  $('l-load').textContent=T().lLoad;$('l-cr').innerHTML=T().lCr;$('l-aux').textContent=T().lAux;$('l-alt').textContent=T().lAlt;
+  $('reset').textContent=T().reset;
+  const cmp=isCompare(),m=metricUnit(),n=metricName();
+  $('hm-title').innerHTML=cmp?T().hmTitleCmp(m):T().hmTitleSingle(m);
+  $('hm-note').innerHTML=cmp?T().noteCmp:T().noteSingle;
+  $('ch-title').innerHTML=cmp?T().chTitleCmp(n):T().chTitleSingle(n);
+  $('foot').innerHTML=T().foot;
+}
+function labels(){
+  $('v-speed').textContent=$('speed').value+' km/h';
+  $('v-temp').innerHTML=$('temp').value+' &deg;C';
+  $('v-load').textContent=$('load').value+' kg';
+  $('v-cr').textContent=(+$('cr').value).toFixed(4);
+  $('v-aux').textContent=$('aux').value+' W';
+  $('v-alt').textContent=$('alt').value+' m';
+}
+function render(){applyStaticText();labels();updateChips();updateReadout();buildHeatmap();drawChart();}
+
+// init
+fillSelect($('vehA'));fillSelect($('vehB'));
+$('vehA').value='i4_m50';$('vehB').value='zs_lr';
+
+['speed','temp','load','cr','aux','alt','price'].forEach(id=>$(id).addEventListener('input',render));
+['heatpump','hvac','vehA','vehB'].forEach(id=>$(id).addEventListener('change',render));
+$('compare').addEventListener('change',()=>{$('colB').style.display=isCompare()?'block':'none';render();});
+$('reset').addEventListener('click',()=>{
+  $('speed').value=100;$('temp').value=20;$('load').value=75;$('cr').value=0.012;
+  $('aux').value=350;$('alt').value=300;$('price').value=DEF_PRICE;
+  $('heatpump').checked=true;$('hvac').checked=true;render();
+});
+$('langseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.lang;[...$('langseg').children].forEach(x=>x.classList.toggle('on',x===b));render();});
+$('modeseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.mode;[...$('modeseg').children].forEach(x=>x.classList.toggle('on',x===b));render();});
+window.addEventListener('resize',drawChart);
+render();
+</script>
+</body>
+</html>
